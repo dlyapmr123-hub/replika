@@ -26,6 +26,7 @@
     --red: #ff4d6d;
     --orange: #ff9a3d;
     --green: #4ecdc4;
+    --tabbar-h: 64px;
   }
 
   html, body {
@@ -320,13 +321,13 @@
   .card {
     cursor: pointer;
     transition: transform 0.35s ease;
-    animation: cardAppear 0.9s cubic-bezier(0.34, 1.2, 0.64, 1) both;
+    animation: cardAppear 0.5s cubic-bezier(0.34, 1.2, 0.64, 1) both;
     transform-origin: center center;
-    contain: content;
+    contain: layout style paint;
   }
 
   @keyframes cardAppear {
-    0% { opacity: 0; transform: scale(0.85); }
+    0% { opacity: 0; transform: scale(0.92); }
     100% { opacity: 1; transform: scale(1); }
   }
 
@@ -367,8 +368,6 @@
     text-align: center;
     padding: 0 16px;
     line-height: 1.4;
-    -webkit-font-smoothing: subpixel-antialiased;
-    text-rendering: optimizeLegibility;
   }
   .card-preorder-overlay-text small {
     display: block;
@@ -394,8 +393,6 @@
     letter-spacing: 0.5px;
     text-transform: uppercase;
     z-index: 4;
-    -webkit-font-smoothing: subpixel-antialiased;
-    text-rendering: optimizeLegibility;
     backface-visibility: hidden;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     line-height: 1;
@@ -431,8 +428,6 @@
     color: #ffffff;
     margin-bottom: 6px;
     line-height: 1.3;
-    -webkit-font-smoothing: subpixel-antialiased;
-    text-rendering: optimizeLegibility;
   }
   .card-sku {
     font-size: 11px;
@@ -444,7 +439,6 @@
     font-size: 16px;
     font-weight: 700;
     color: #ffffff;
-    -webkit-font-smoothing: subpixel-antialiased;
   }
   .card-price .old { font-size: 13px; color: var(--text-3); text-decoration: line-through; font-weight: 400; margin-left: 8px; }
 
@@ -530,7 +524,7 @@
     background: rgba(10, 10, 12, 0.95);
     backdrop-filter: blur(20px);
     border-top: 1px solid var(--border);
-    padding: 10px 0 14px;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
     z-index: 200;
     justify-content: space-around;
   }
@@ -538,11 +532,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     font-size: 10px;
     font-weight: 600;
     color: var(--text-3);
-    padding: 4px 12px;
+    padding: 4px 16px;
     background: none;
     border: none;
     cursor: pointer;
@@ -553,7 +547,7 @@
   .mobile-tab.on::before {
     content: "";
     position: absolute;
-    top: -10px;
+    top: -8px;
     left: 50%;
     transform: translateX(-50%);
     width: 18px;
@@ -603,7 +597,7 @@
   .product-photo { background: var(--surface); position: relative; overflow: hidden; }
 
   .photo-gallery { width: 100%; height: 100%; position: relative; overflow: hidden; }
-  .photo-gallery-track { display: flex; height: 100%; transition: transform 0.4s ease; will-change: transform; }
+  .photo-gallery-track { display: flex; height: 100%; transition: transform 0.4s ease; }
   .photo-gallery-track img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; display: block; }
 
   .photo-dots {
@@ -983,17 +977,18 @@
 
   @media (max-width: 768px) {
     .container { padding: 0 16px; }
-    .header-inner { padding: 0 16px; height: 64px; gap: 10px; }
+    .header-inner { padding: 0 16px; height: 60px; gap: 10px; }
     .gender-nav { display: none; }
-    .brand-logo { width: 42px; height: 42px; }
+    .brand-logo { width: 38px; height: 38px; }
     .header-search { max-width: none; height: 40px; }
     .header-search input { font-size: 13px; }
     .auth-btn { padding: 8px 14px; font-size: 12px; }
     .header-action { font-size: 16px; padding: 6px; }
 
-    .banner { height: 380px; }
-    .banner-content { padding: 0 16px; }
-    .banner h1 { font-size: 34px; letter-spacing: -1.5px; }
+    .banner { height: 420px; align-items: flex-end; }
+    .banner-content { padding: 0 16px 48px; }
+    .banner-badge { font-size: 9px; padding: 6px 12px; letter-spacing: 2.5px; margin-bottom: 12px; }
+    .banner h1 { font-size: 36px; letter-spacing: -1.5px; margin-bottom: 10px; }
     .banner p { font-size: 13px; max-width: 100%; }
 
     .filters-title { font-size: 22px; }
@@ -1010,40 +1005,53 @@
     .card-preorder-overlay-text small { font-size: 9px; }
 
     .mobile-tabbar { display: flex; }
-    .app { padding-bottom: 80px; }
+    .app { padding-bottom: calc(var(--tabbar-h) + 20px); }
 
-    .modal-card { padding: 24px; border-radius: 20px; }
+    .modal { padding: 0; align-items: flex-end; }
+    .modal-card { padding: 24px; border-radius: 24px 24px 0 0; max-height: 92vh; }
     .modal-wide .modal-card { max-width: 100%; }
     .auth-title { font-size: 22px; }
 
-    .modal-product .modal-card { max-width: 100%; padding: 0; }
-    .product-grid-modal { grid-template-columns: 1fr; }
-    .product-photo { aspect-ratio: 4/5; }
-    .product-details { padding: 24px; max-height: none; }
-    .prod-name { font-size: 24px; }
-    .prod-price { font-size: 26px; }
+    .modal-product .modal-card { max-width: 100%; padding: 0; height: 100dvh; max-height: 100dvh; border-radius: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .product-grid-modal { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; }
+    .product-photo { flex-shrink: 0; height: 42vh; }
+    .product-details { padding: 20px 16px 32px; max-height: none; overflow-y: visible; flex: none; }
+    .prod-name { font-size: 22px; }
+    .prod-price { font-size: 24px; }
+    .prod-desc { font-size: 13px; padding-bottom: 20px; margin-bottom: 20px; }
+    .size-btn { padding: 12px 0; font-size: 13px; }
+    .preorder-notice { padding: 12px 14px; margin-bottom: 20px; }
+    .preorder-notice-text { font-size: 12px; }
 
-    .search-box-big { padding: 16px 22px; }
+    .search-box-big { padding: 14px 20px; margin-bottom: 20px; }
     .search-box-big input { font-size: 16px; }
     .search-result-img { width: 70px; height: 95px; }
     .search-result-name { font-size: 14px; }
     .search-result-price { font-size: 16px; }
 
-    .recommended-scroll { margin: 0 -24px; padding-left: 24px; padding-right: 24px; }
-    .recommended-card { flex: 0 0 140px; }
+    .recommended-scroll { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+    .recommended-card { flex: 0 0 130px; }
 
     .footer-grid { grid-template-columns: 1fr; gap: 24px; padding: 0 16px; }
     .footer-bottom { padding: 20px 16px 0; }
     .footer { padding: 40px 0 20px; }
+
+    .toast { bottom: 90px; }
   }
 
   @media (max-width: 480px) {
-    .banner h1 { font-size: 28px; }
+    .banner { height: 380px; }
+    .banner-content { padding: 0 16px 40px; }
+    .banner h1 { font-size: 30px; }
+    .banner p { font-size: 12px; }
     .grid { gap: 10px; }
-    .header-inner { gap: 8px; }
-    .brand-logo { width: 36px; height: 36px; }
+    .header-inner { gap: 8px; height: 56px; }
+    .brand-logo { width: 34px; height: 34px; }
     .header-search { display: none; }
-    .social-link img { width: 44px; }
+    .social-link img { width: 40px; }
+    .product-photo { height: 36vh; }
+    .size-row { gap: 6px; }
+    .size-btn { min-width: 44px; padding: 11px 0; font-size: 12px; }
   }
 </style>
 </head>
@@ -1096,7 +1104,7 @@
     <div class="banner-content">
       <div class="banner-badge">Осень · Зима 2026</div>
       <h1>Новая<br><em>коллекция.</em></h1>
-      <p>Строгий минимализм, премиальные материалы и внимание к деталям. Создайте свой образ с РЕПЛИКА.</p>
+      <p>Строгий минимализм, премиальные материалы и внимание к деталям.</p>
     </div>
   </section>
 
@@ -1147,8 +1155,8 @@
       </div>
       <div class="footer-col">
         <h4>Контакты</h4>
-        <a href="tel:+70000000000">+7 (000) 000-00-00</a>
-        <a href="mailto:info@replika.shop">info@replika.shop</a>
+        <a href="tel:+7 (965) 947-70-35">+7 (965) 947-70-35</a>
+        <a href="replicaiglino@gmail.com">replicaiglino@gmail.com</a>
       </div>
       <div class="footer-col">
         <h4>Информация</h4>
@@ -1184,9 +1192,6 @@
   <nav class="mobile-tabbar">
     <button class="mobile-tab on" onclick="scrollToTop()">
       <span class="mobile-tab-icon">◉</span> Главная
-    </button>
-    <button class="mobile-tab" onclick="scrollToCatalog()">
-      <span class="mobile-tab-icon">◌</span> Каталог
     </button>
     <button class="mobile-tab" onclick="openFavorites()">
       <span class="mobile-tab-icon">♡</span> Избранное
@@ -1562,7 +1567,7 @@
     el.innerHTML = filtered.map((p, index) => {
       const isFav = state.favorites.has(p.id);
       const img = (p.images && p.images[0]) || p.image || '';
-      const delay = animate ? (index * 0.06) : 0;
+      const delay = animate ? (index * 0.05) : 0;
       const isPreorder = !p.in_stock;
       const topTag = isPreorder
         ? `<div class="tag tag-preorder">Под заказ</div>`
@@ -1621,7 +1626,7 @@
     const content = document.getElementById('product-content');
 
     content.innerHTML = `
-      <button class="modal-close" onclick="closeProduct()" style="position: absolute;">×</button>
+      <button class="modal-close" onclick="closeProduct()">×</button>
       <div class="product-grid-modal">
         <div class="product-photo">
           <div class="photo-gallery">
@@ -1944,7 +1949,7 @@
     const btnClass = isBooking ? 'form-submit' : 'form-submit form-submit-gold';
 
     content.innerHTML = `
-      <button class="modal-close" onclick="closeProduct()" style="position: absolute;">×</button>
+      <button class="modal-close" onclick="closeProduct()">×</button>
       <div style="padding: 40px; text-align: center;">
         <div style="font-size: 56px; margin-bottom: 16px;">${isBooking ? '🛒' : '⏳'}</div>
         <div class="auth-title" style="font-size: 24px;">${title}</div>
