@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Обмен и возврат — РЕПЛИКА</title>
+  <link rel="icon" type="image/png" href="log.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0a0a0c; --surface: #16161a; --surface-2: #1e1e22; --border: #26262c;
+      --text: #ffffff; --text-2: #888890; --text-3: #56565e; --gold: #d4b06a; --orange: #ff9a3d;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    body { overflow-y: auto; }
+    a { color: var(--text-2); text-decoration: none; transition: color 0.2s ease; }
+    a:hover { color: var(--gold); }
+
+    .header { position: sticky; top: 0; z-index: 100; background: rgba(10, 10, 12, 0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1400px; margin: 0 auto; padding: 0 40px; height: 84px; display: flex; align-items: center; gap: 24px; }
+    .brand { display: flex; align-items: center; cursor: pointer; background: none; border: none; padding: 0; flex-shrink: 0; text-decoration: none; }
+    .brand-logo { width: 32px; height: 32px; object-fit: contain; display: block; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; color: #fff; margin-left: 12px; }
+
+    .legal-container { max-width: 900px; margin: 0 auto; padding: 60px 40px 100px; }
+    .legal-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 32px; color: #fff; }
+    .legal-container h2 { font-size: 20px; font-weight: 700; color: var(--gold); margin-top: 40px; margin-bottom: 16px; letter-spacing: -0.5px; }
+    .legal-container p, .legal-container li { font-size: 14px; line-height: 1.7; color: var(--text-2); margin-bottom: 12px; }
+    .legal-container ul { padding-left: 20px; margin-bottom: 16px; }
+    .legal-container strong { color: var(--text); }
+    
+    .info-box {
+      background: rgba(255, 154, 61, 0.08);
+      border: 1px solid rgba(255, 154, 61, 0.3);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin: 24px 0;
+    }
+    .info-box p { color: #ffd0a0; margin-bottom: 8px; }
+    .info-box p:last-child { margin-bottom: 0; }
+
+    .footer { padding: 50px 0 30px; border-top: 1px solid var(--border); background: var(--bg); }
+    .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.2fr; gap: 40px; max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+    .footer-col h4 { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 18px; }
+    .footer-col p, .footer-col a { font-size: 13px; line-height: 1.9; color: var(--text-2); text-decoration: none; display: block; }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom { max-width: 1400px; margin: 40px auto 0; padding: 20px 40px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-3); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; }
+
+    @media (max-width: 768px) {
+      .header-inner { padding: 0 16px; height: 60px; }
+      .legal-container { padding: 40px 16px 80px; }
+      .legal-title { font-size: 24px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; padding: 0 16px; }
+      .footer-bottom { padding: 20px 16px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="log.png" alt="РЕПЛИКА" class="brand-logo">
+        <span class="brand-title">РЕПЛИКА</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="legal-container">
+    <h1 class="legal-title">Обмен и возврат</h1>
+    
+    <h2>Условия возврата товара надлежащего качества</h2>
+    <p>Вернуть товар надлежащего качества можно, если сохранены его товарный вид, фабричные ярлыки, этикетки, потребительские свойства, а также документ, подтверждающий факт покупки указанного товара. <strong>Нельзя вернуть товар, бывший в употреблении.</strong></p>
+    <p>Осуществить возврат изделий, приобретенных в интернет-магазине РЕПЛИКА, согласно законодательству Российской Федерации, можно в течение <strong>7 дней</strong> с момента получения покупки.</p>
+    <p>Интернет-магазин РЕПЛИКА имеет право отказать в возврате в случаях обнаружения нарушений условий сохранения товарного вида. В таком случае все затраты на доставку возврата возлагаются на потребителя.</p>
+    
+    <div class="info-box">
+      <p><strong>Важно:</strong> Возврат осуществляется за счет покупателя в любом случае, кроме заводского брака (тогда доставка за наш счет).</p>
+      <p>При выявлении случаев возврата изделий после примерки с признаками порчи или загрязнений, магазин оставляет за собой право установить ограничения для оформления заказов с возможностью примерки для данного клиента.</p>
+    </div>
+
+    <h2>Порядок оформления возврата</h2>
+    <ul>
+      <li>Заказ необходимо отправить Почтой России 1 классом (или иной надежной транспортной компанией).</li>
+      <li><strong>Адрес для возврата:</strong> 452410, Россия, Республика Башкортостан, Иглинский район, село Иглино, улица Ленина, 49.</li>
+      <li><strong>Получатель:</strong> ИП ИЗИБАЕВ КИРИЛЛ СЕРГЕЕВИЧ</li>
+      <li><strong>Телефон:</strong> +7 (965) 947-70-35</li>
+    </ul>
+
+    <h2>Документы для возврата денежных средств</h2>
+    <p>Для возврата денежных средств на банковскую карту необходимо заполнить заявление и отправить его нам на электронную почту. К заявлению обязательно прикрепите:</p>
+    <ul>
+      <li>Копию паспорта владельца счета, с которого производилась оплата.</li>
+      <li>Скан или фото кассового чека (или иного документа, подтверждающего оплату).</li>
+      <li>Ваши актуальные контактные данные (телефон для связи).</li>
+    </ul>
+    <p>Заполните заявление от имени владельца счета, распечатайте, подпишите и пришлите нам на почту: <a href="mailto:replicaiglino@gmail.com" style="color: var(--gold);">replicaiglino@gmail.com</a></p>
+
+    <h2>Сроки возврата</h2>
+    <p>Как только мы получим изделие и проверим соблюдение всех условий возврата, мы оформим возврат денежных средств. После осуществления процедуры возврата средства поступят на ваш счет в течение от нескольких часов до нескольких рабочих дней, в зависимости от условий работы вашего банка.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>О магазине</h4>
+        <p style="font-size: 13px; line-height: 1.7; color: var(--text-2); margin-bottom: 14px;">РЕПЛИКА — магазин стильной одежды с акцентом на качество и актуальные тренды.</p>
+        <p style="font-size: 12px; color: var(--text-3);">Ежедневно 10:00 – 22:00</p>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <a href="tel:+79659477035">+7 (965) 947-70-35</a>
+        <a href="mailto:replicaiglino@gmail.com">replicaiglino@gmail.com</a>
+      </div>
+      <div class="footer-col">
+        <h4>Информация</h4>
+        <a href="return.html">Обмен и возврат</a>
+        <a href="offer.html">Публичная оферта</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 РЕПЛИКА. Все права защищены.</div>
+  </footer>
+
+</body>
+</html>
