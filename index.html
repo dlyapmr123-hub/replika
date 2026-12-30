@@ -620,7 +620,7 @@
     transform: translateX(-50%);
     display: flex;
     gap: 6px;
-    z-index: 3;
+    z-index: 6;
   }
   .photo-dot {
     width: 8px;
@@ -648,7 +648,7 @@
     color: #fff;
     font-size: 18px;
     cursor: pointer;
-    z-index: 3;
+    z-index: 6;
     border: none;
     font-family: inherit;
     transition: background 0.2s ease;
@@ -1067,35 +1067,42 @@
     .size-btn { min-width: 44px; padding: 11px 0; font-size: 12px; }
   }
 
-  /* ====== НОВЫЕ СТИЛИ ДЛЯ МОБИЛЬНОГО ФОТО (ПОЛНОЕ ПОМЕЩЕНИЕ + ЗУМ) ====== */
+  /* ====== МОБИЛЬНЫЕ СТИЛИ ФОТО ГАЛЕРЕИ ====== */
   @media (max-width: 768px) {
     .product-photo {
-      height: 50vh; /* увеличили высоту, чтобы фото было крупнее */
+      height: 50vh;
       min-height: 300px;
       overflow: hidden;
-      touch-action: none; /* отключаем стандартный скролл для жестов */
+      touch-action: none;
+      position: relative;
+      z-index: 0;
     }
     .photo-gallery {
       touch-action: none;
       overflow: hidden;
       position: relative;
+      z-index: 0;
     }
     .photo-gallery-track {
       transition: transform 0.25s ease;
+      will-change: transform;
+      z-index: 1;
     }
     .photo-gallery-track img {
-      object-fit: contain;        /* фото полностью помещается */
-      background: #0a0a0c;        /* фон под фото */
+      object-fit: contain;
+      background: #0a0a0c;
       width: 100%;
       height: 100%;
-      pointer-events: none;       /* жесты обрабатываются на контейнере */
-    }
-    .photo-gallery-track img.zoomed {
-      /* при зуме не используем contain, масштабируем через transform */
-    }
-    /* Плавный зум-контейнер (сам трек) */
-    .photo-gallery-track {
+      transition: transform 0.25s ease;
       will-change: transform;
+    }
+    .photo-arrow {
+      z-index: 10;
+      pointer-events: auto;
+    }
+    .photo-dots {
+      z-index: 10;
+      pointer-events: auto;
     }
   }
 </style>
@@ -1310,10 +1317,9 @@
   const SUPABASE_KEY = 'sb_publishable_mT9kiwt2VGUmjsariJcM9A_xZrf5838';
 
   const EMAILJS_SERVICE_ID = 'service_0bjvujc';
-  const EMAILJS_TEMPLATE_BOOKING = 'template_v6wzp3t';   // бронирование
-  const EMAILJS_TEMPLATE_ORDER = 'template_ywikxfw';     // заказ
+  const EMAILJS_TEMPLATE_BOOKING = 'template_v6wzp3t';
+  const EMAILJS_TEMPLATE_ORDER = 'template_ywikxfw';
   const EMAILJS_PUBLIC_KEY = '-LgPTixSs5nZ_NfXp';
-
 
   const SITE_URL = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
 
@@ -1677,10 +1683,10 @@
               ${images.map(img => `<img src="${img}" draggable="false">`).join('')}
             </div>
             ${hasMultiple ? `
-              <button class="photo-arrow prev" onclick="photoPrev()">‹</button>
-              <button class="photo-arrow next" onclick="photoNext()">›</button>
+              <button class="photo-arrow prev" onclick="event.stopPropagation(); photoPrev();">‹</button>
+              <button class="photo-arrow next" onclick="event.stopPropagation(); photoNext();">›</button>
               <div class="photo-dots" id="photo-dots">
-                ${images.map((_, i) => `<div class="photo-dot ${i === 0 ? 'on' : ''}" onclick="photoGoTo(${i})"></div>`).join('')}
+                ${images.map((_, i) => `<div class="photo-dot ${i === 0 ? 'on' : ''}" onclick="event.stopPropagation(); photoGoTo(${i});"></div>`).join('')}
               </div>
             ` : ''}
           </div>
@@ -1767,43 +1773,63 @@
     }, 50);
   }
 
+  /* ========== СВАЙП (только track, без зума) ========== */
   function setupPhotoSwipe(total) {
     const track = document.getElementById('photo-track');
-    if (!track || total < 2) return;
-    if (track.__photoHandlersAttached) return;
-    track.__photoHandlersAttached = true;
+    const gallery = document.querySelector('.photo-gallery');
+    if (!track || !gallery || total < 2) return;
+    if (gallery.__swipeAttached) return;
+    gallery.__swipeAttached = true;
 
-    let startX = 0, currentX = 0, dragging = false;
+    let startX = 0, startY = 0, currentX = 0, dragging = false, locked = null;
 
-    track.addEventListener('touchstart', (e) => {
-      // Не мешаем зуму (если два пальца)
-      if (e.touches.length > 1) return;
+    gallery.addEventListener('touchstart', (e) => {
+      // Не мешаем тапу по стрелкам/точкам
+      if (e.target.closest('.photo-arrow') || e.target.closest('.photo-dot')) {
+        dragging = false;
+        return;
+      }
+      if (e.touches.length > 1) { dragging = false; return; }
+      if (gallery.__zoomScale && gallery.__zoomScale() > 1.05) { dragging = false; return; }
       startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      currentX = 0;
       dragging = true;
+      locked = null;
       track.style.transition = 'none';
     }, { passive: true });
 
-    track.addEventListener('touchmove', (e) => {
-      if (!dragging) return;
-      if (e.touches.length > 1) { dragging = false; return; }
-      currentX = e.touches[0].clientX - startX;
-      const offset = -state.currentPhotoIndex * track.offsetWidth + currentX;
+    gallery.addEventListener('touchmove', (e) => {
+      if (!dragging || e.touches.length > 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (locked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+      if (locked !== 'x') return;
+
+      currentX = dx;
+      const offset = -state.currentPhotoIndex * gallery.offsetWidth + currentX;
       track.style.transform = `translateX(${offset}px)`;
     }, { passive: true });
 
-    track.addEventListener('touchend', () => {
+    gallery.addEventListener('touchend', () => {
+      if (!dragging) return;
       dragging = false;
       track.style.transition = '';
-      if (Math.abs(currentX) > 50) {
+      const w = gallery.offsetWidth;
+      if (Math.abs(currentX) > w * 0.15) {
         if (currentX < 0 && state.currentPhotoIndex < total - 1) state.currentPhotoIndex++;
         else if (currentX > 0 && state.currentPhotoIndex > 0) state.currentPhotoIndex--;
       }
       photoGoTo(state.currentPhotoIndex);
       currentX = 0;
+      locked = null;
     });
   }
 
-  // ====== НОВАЯ ФУНКЦИЯ: ЗУМ ФОТО НА МОБИЛЬНЫХ ======
+  /* ========== ЗУМ (только img, не track) ========== */
   function setupPhotoZoom(total) {
     const gallery = document.querySelector('.photo-gallery');
     const track = document.getElementById('photo-track');
@@ -1811,70 +1837,66 @@
     if (gallery.__zoomAttached) return;
     gallery.__zoomAttached = true;
 
-    let scale = 1;
-    let translateX = 0;
-    let translateY = 0;
-    let lastScale = 1;
-    let startDistance = 0;
-    let startMidX = 0, startMidY = 0;
-    let startTranslateX = 0, startTranslateY = 0;
-    let isPinching = false;
-    let lastTapTime = 0;
+    let scale = 1, tx = 0, ty = 0;
+    let lastScale = 1, startDist = 0, startMidX = 0, startMidY = 0;
+    let startTx = 0, startTy = 0, isPinching = false;
+    let lastTap = 0;
 
-    const MIN_SCALE = 1;
-    const MAX_SCALE = 3;
+    const MIN = 1, MAX = 3;
 
-    function applyTransform() {
-      // Ограничиваем перемещение, чтобы фото не ушло за пределы
+    function currentImg() {
+      return track.querySelectorAll('img')[state.currentPhotoIndex] || null;
+    }
+
+    function clamp() {
       const rect = gallery.getBoundingClientRect();
-      const maxTranslateX = (rect.width * (scale - 1)) / 2;
-      const maxTranslateY = (rect.height * (scale - 1)) / 2;
-      translateX = Math.max(-maxTranslateX, Math.min(maxTranslateX, translateX));
-      translateY = Math.max(-maxTranslateY, Math.min(maxTranslateY, translateY));
-
-      track.style.transition = 'none';
-      track.style.transform = `translateX(${translateX}px) translateY(${translateY}px) scale(${scale})`;
-      // корректируем transform-origin, чтобы зум был относительно центра
-      track.style.transformOrigin = 'center center';
+      const maxX = (rect.width  * (scale - 1)) / 2;
+      const maxY = (rect.height * (scale - 1)) / 2;
+      tx = Math.max(-maxX, Math.min(maxX, tx));
+      ty = Math.max(-maxY, Math.min(maxY, ty));
     }
 
-    function resetZoom() {
-      scale = 1;
-      translateX = 0;
-      translateY = 0;
-      track.style.transition = 'transform 0.25s ease';
-      track.style.transform = 'translateX(0) translateY(0) scale(1)';
+    function apply() {
+      const img = currentImg();
+      if (!img) return;
+      clamp();
+      img.style.transition = 'none';
+      img.style.transformOrigin = 'center center';
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
     }
+
+    function reset() {
+      scale = 1; tx = 0; ty = 0;
+      track.querySelectorAll('img').forEach(img => {
+        img.style.transition = 'transform 0.25s ease';
+        img.style.transform = 'translate(0,0) scale(1)';
+      });
+    }
+
+    gallery.__zoomScale = () => scale;
+    gallery.__resetZoom = reset;
 
     gallery.addEventListener('touchstart', (e) => {
+      // Тапы по стрелкам/точкам не должны запускать зум
+      if (e.target.closest('.photo-arrow') || e.target.closest('.photo-dot')) return;
+
       if (e.touches.length === 2) {
-        // pinch start
         isPinching = true;
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
-        startDistance = Math.hypot(dx, dy);
+        startDist = Math.hypot(dx, dy);
         startMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         startMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        startTranslateX = translateX;
-        startTranslateY = translateY;
+        startTx = tx; startTy = ty;
         lastScale = scale;
-        track.style.transition = 'none';
       } else if (e.touches.length === 1) {
-        // double tap detection
         const now = Date.now();
-        if (now - lastTapTime < 300) {
-          // double tap
-          if (scale > 1) {
-            resetZoom();
-          } else {
-            scale = 2;
-            translateX = 0;
-            translateY = 0;
-            applyTransform();
-          }
-          lastTapTime = 0;
+        if (now - lastTap < 300) {
+          if (scale > 1) reset();
+          else { scale = 2; tx = 0; ty = 0; apply(); }
+          lastTap = 0;
         } else {
-          lastTapTime = now;
+          lastTap = now;
         }
       }
     }, { passive: true });
@@ -1883,38 +1905,21 @@
       if (e.touches.length === 2 && isPinching) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const distance = Math.hypot(dx, dy);
+        const dist = Math.hypot(dx, dy);
         const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-
-        const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, lastScale * (distance / startDistance)));
-        scale = newScale;
-
-        // Перемещение для сохранения точки фокуса
-        const rect = gallery.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-
-        // Смещение центра жеста относительно центра контейнера
-        const deltaX = midX - startMidX;
-        const deltaY = midY - startMidY;
-
-        translateX = startTranslateX + deltaX;
-        translateY = startTranslateY + deltaY;
-
-        applyTransform();
+        scale = Math.min(MAX, Math.max(MIN, lastScale * (dist / startDist)));
+        tx = startTx + (midX - startMidX);
+        ty = startTy + (midY - startMidY);
+        apply();
         e.preventDefault();
       } else if (e.touches.length === 1 && scale > 1) {
-        // Панорамирование одним пальцем при зуме
-        if (!gallery.__panStart) {
-          gallery.__panStart = {
-            x: e.touches[0].clientX - translateX,
-            y: e.touches[0].clientY - translateY,
-          };
+        if (!gallery.__pan) {
+          gallery.__pan = { x: e.touches[0].clientX - tx, y: e.touches[0].clientY - ty };
         }
-        translateX = e.touches[0].clientX - gallery.__panStart.x;
-        translateY = e.touches[0].clientY - gallery.__panStart.y;
-        applyTransform();
+        tx = e.touches[0].clientX - gallery.__pan.x;
+        ty = e.touches[0].clientY - gallery.__pan.y;
+        apply();
         e.preventDefault();
       }
     }, { passive: false });
@@ -1922,20 +1927,13 @@
     gallery.addEventListener('touchend', (e) => {
       if (e.touches.length === 0) {
         isPinching = false;
-        gallery.__panStart = null;
-        if (scale <= 1.05) {
-          resetZoom();
-        } else {
-          applyTransform();
-        }
+        gallery.__pan = null;
+        if (scale <= 1.05) reset();
+        else apply();
       }
     });
-
-    // Сброс зума при переключении фото или закрытии
-    gallery.__resetZoom = resetZoom;
   }
 
-  // Сброс зума при переключении фото
   function resetPhotoZoom() {
     const gallery = document.querySelector('.photo-gallery');
     if (gallery && gallery.__resetZoom) gallery.__resetZoom();
@@ -2070,10 +2068,12 @@
 
   function photoGoTo(index) {
     const track = document.getElementById('photo-track');
+    const gallery = document.querySelector('.photo-gallery');
     if (!track) return;
     state.currentPhotoIndex = index;
+    if (gallery && gallery.__resetZoom) gallery.__resetZoom();
+    track.style.transition = 'transform 0.25s ease';
     track.style.transform = `translateX(-${index * 100}%)`;
-    resetPhotoZoom();
     document.querySelectorAll('.photo-dot').forEach((d, i) => {
       d.classList.toggle('on', i === index);
     });
@@ -2286,7 +2286,6 @@
     performSearch(q);
   }
 
-  // Дебаунс поиска
   let searchDebounce;
   function performSearch(query) {
     clearTimeout(searchDebounce);
@@ -2557,7 +2556,6 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  // Глобальный обработчик ошибок изображений
   document.addEventListener('error', (e) => {
     if (e.target.tagName === 'IMG') {
       e.target.style.background = '#242429';
